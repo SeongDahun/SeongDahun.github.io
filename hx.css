@@ -1,0 +1,185 @@
+/* ==========================================================
+   가로 스크롤 레이아웃 (Horizontal layout)
+   hx.js가 html 요소에 .hx 클래스를 붙였을 때만 적용됩니다.
+   JS가 꺼져 있거나, 화면 높이가 낮거나, 인쇄할 때는
+   기존 세로 페이지가 그대로 보입니다.
+   ========================================================== */
+
+.hx-hint{display:none}
+
+/* 첫 화면 깜빡임 방지 — JS가 늦거나 실패해도 2.5초 뒤 무조건 보이게 */
+html.hx-pending main,html.hx-pending footer{visibility:hidden;animation:hxFailsafe 0s 2.5s forwards}
+@keyframes hxFailsafe{to{visibility:visible}}
+
+html.hx{
+  --gap:clamp(22px,2.6vw,44px);
+  --colw:clamp(300px,29vw,440px);
+  --widew:clamp(330px,44vw,640px);
+  --coverw:clamp(270px,25vw,380px);
+  --pad-t:clamp(26px,5.5vh,60px);
+  --pad-b:clamp(48px,8.5vh,88px);
+  scroll-behavior:auto;
+}
+html.hx,html.hx body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.hx body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+html.hx .nav{position:relative;flex:0 0 auto}
+
+/* 가로로 흐르는 트랙 */
+html.hx main{
+  flex:1 1 auto;min-height:0;position:relative;
+  display:flex;align-items:stretch;
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(29,78,216,.28) transparent;
+}
+html.hx main::-webkit-scrollbar{height:6px}
+html.hx main::-webkit-scrollbar-thumb{background:rgba(29,78,216,.28);border-radius:6px}
+html.hx main:focus{outline:none}
+html.hx main>a#top{flex:0 0 0;width:0}
+
+html.hx main>section{
+  flex:0 0 auto;height:100%;
+  padding:0 var(--gap) 0 0;border:0!important;
+  display:flex;gap:var(--gap);
+  scroll-margin:0;
+}
+html.hx main>section:not(.hx-has-cover){padding-left:var(--gap)}
+html.hx main>section+section{box-shadow:inset 1px 0 0 var(--line-2)}
+html.hx .hero{background:linear-gradient(180deg,#fbfcff 0%,var(--bg) 85%)}
+html.hx .hero::before{inset:-12% -6% auto -6%}
+
+/* 세로로 한 칸(column) */
+.hx-col{
+  flex:0 0 var(--colw);width:var(--colw);height:100%;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;
+  padding:var(--pad-t) 6px var(--pad-b);
+  scrollbar-width:thin;scrollbar-color:#cdd8ef transparent;
+  container-type:inline-size;
+}
+.hx-col.wide{flex-basis:var(--widew);width:var(--widew)}
+html.hx .hx-col>*{margin-top:0;margin-bottom:0}
+html.hx .hx-col>*+*{margin-top:18px}
+html.hx .hx-col>h3+*{margin-top:0}
+html.hx .hx-col.center>:first-child{margin-top:auto}
+html.hx .hx-col.center>:last-child{margin-bottom:auto}
+.hx-col.center{display:flex;flex-direction:column}
+
+/* 섹션 표지 칸 — 화면 높이를 꽉 채우는 색 블록 */
+.hx-col.cover{flex-basis:var(--coverw);width:var(--coverw);padding:0;overflow:hidden}
+html.hx .hx-col.cover .sec-head{
+  height:100%;margin:0;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;gap:24px;
+  padding:var(--pad-t) clamp(24px,2.6vw,40px) var(--pad-b);
+  color:#fff;background:var(--cover-bg,#1d4ed8);
+}
+html.hx .hx-col.cover .sec-head::before{
+  content:"";position:absolute;width:150%;aspect-ratio:1;right:-75%;top:-40%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,255,255,.16),transparent 70%);pointer-events:none;
+}
+html.hx .hx-col.cover .sec-head::after{
+  content:"";position:absolute;left:clamp(24px,2.6vw,40px);bottom:calc(var(--pad-b) - 26px);
+  width:44px;height:2px;background:rgba(255,255,255,.55);border-radius:2px;
+}
+html.hx .hx-col.cover .sec-head>*{position:relative}
+html.hx .hx-col.cover .sec-num{
+  font-size:clamp(4.6rem,14vh,8.8rem);line-height:.9;letter-spacing:-.05em;
+  color:rgba(255,255,255,.2);padding:0;min-width:0;
+}
+html.hx .hx-col.cover .sec-title{color:#fff;font-size:clamp(1.9rem,3vw,2.65rem)}
+html.hx .hx-col.cover .sec-desc{color:rgba(255,255,255,.8);font-size:1rem;margin-top:14px}
+#teaching{--cover-bg:linear-gradient(165deg,#1d4ed8 0%,#3c6ff5 100%)}
+#research{--cover-bg:linear-gradient(165deg,#0b1a42 0%,#16388a 100%)}
+#projects{--cover-bg:linear-gradient(165deg,#4338ca 0%,#6d63f0 100%)}
+#contact{--cover-bg:linear-gradient(165deg,#071430 0%,#0d2660 100%)}
+
+/* 칸 안에서 다시 맞춘 요소들 */
+html.hx .teach-summary{margin-bottom:0;gap:12px 22px;padding:16px 18px}
+html.hx .teach-summary .ts-note{margin-left:0;flex-basis:100%}
+html.hx .role-legend{margin-bottom:0}
+html.hx .t-row{grid-template-columns:92px minmax(0,1fr) auto;gap:14px;padding:13px 8px}
+html.hx .contact{grid-template-columns:1fr;padding:38px 34px;gap:28px}
+html.hx .contact .links{min-width:0}
+html.hx .card-profile{max-width:none}
+@media (max-height:820px){html.hx .mono.has-photo{aspect-ratio:2/1}}
+html.hx .hero-lead{max-width:none}
+html.hx details.all summary{padding:16px 18px}
+html.hx .all-body{padding:4px 18px 12px}
+html.hx .all.all-cont{border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow-sm)}
+@container (max-width:380px){
+  .t-row{grid-template-columns:1fr!important;gap:6px!important}
+  .t-period{padding-top:0;color:var(--accent-2);font-weight:600}
+  .badge{justify-self:start;margin-top:6px}
+  .all-item{grid-template-columns:66px minmax(0,1fr)}
+}
+
+/* 하단 진행 막대 */
+html.hx .progress{top:auto;bottom:0;height:3px}
+
+/* 맨 처음으로 버튼: 왼쪽을 가리키게 */
+html.hx .totop svg{transform:rotate(-90deg)}
+
+/* 스크롤 안내 */
+html.hx .hx-hint{
+  display:flex;align-items:center;gap:10px;position:fixed;z-index:55;
+  right:clamp(16px,2.4vw,32px);bottom:clamp(16px,2.6vh,28px);
+  font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);
+  background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:999px;padding:9px 15px;box-shadow:var(--shadow-sm);
+  pointer-events:none;transition:opacity .45s ease,transform .45s ease;
+}
+html.hx .hx-hint .arr{display:inline-flex;letter-spacing:0;color:var(--accent)}
+html.hx .hx-hint .arr i{font-style:normal;animation:hxNudge 1.5s ease-in-out infinite}
+html.hx .hx-hint .arr i:nth-child(2){animation-delay:.15s}
+html.hx .hx-hint .arr i:nth-child(3){animation-delay:.3s}
+html.hx .hx-hint .touch{display:none}
+@media (pointer:coarse){
+  html.hx .hx-hint .mouse{display:none}
+  html.hx .hx-hint .touch{display:inline}
+}
+html.hx .hx-hint.gone{opacity:0;transform:translateX(14px)}
+@keyframes hxNudge{0%,100%{opacity:.25;transform:translateX(0)}50%{opacity:1;transform:translateX(3px)}}
+
+/* 가로로 들어오는 등장 효과 */
+html.hx .reveal{transform:translateX(26px)}
+html.hx .reveal.in{transform:none}
+html.hx-measuring *{transition:none!important;animation:none!important}
+html.hx-measuring .reveal{transform:none!important}
+
+/* 터치 기기: 칸 단위로 살짝 맞춰 멈춤 */
+@media (pointer:coarse){
+  html.hx main{scroll-snap-type:x proximity;scroll-padding-left:var(--gap)}
+  .hx-col{scroll-snap-align:start}
+}
+
+/* 휴대폰 */
+@media (max-width:640px){
+  html.hx{
+    --gap:18px;
+    --colw:calc(100vw - 58px);
+    --widew:calc(100vw - 58px);
+    --coverw:calc(100vw - 84px);
+    --pad-t:22px;--pad-b:64px;
+  }
+  html.hx .hx-hint{font-size:.66rem;padding:8px 12px}
+}
+@media (max-width:760px){
+  html.hx .nav-inner{height:auto;flex-wrap:wrap;row-gap:4px;padding-top:9px;padding-bottom:7px}
+  html.hx .nav nav{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none;margin:0 -6px}
+  html.hx .nav nav::-webkit-scrollbar{display:none}
+  html.hx .nav-links{display:flex;gap:2px}
+  html.hx .nav-links a{font-size:.85rem;padding:5px 10px;white-space:nowrap}
+  html.hx .nav-links a.active::after{bottom:1px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html.hx .reveal{transform:none}
+  html.hx .hx-hint .arr i{animation:none;opacity:1}
+  html.hx .hx-hint{transition:none}
+}
+
+/* 끝 칸(바닥글) */
+html.hx main>footer{
+  flex:0 0 auto;height:100%;display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0 var(--gap) var(--pad-b);width:clamp(220px,20vw,300px);
+}
+html.hx main>footer .wrap{padding:0;max-width:none}
+html.hx main>footer .foot-inner{flex-direction:column;border-top:0;padding-top:0;gap:6px}

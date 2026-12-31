@@ -520,6 +520,8 @@ footer{padding:40px 0 58px;color:var(--muted);font-size:.83rem}
   body{background:#fff}
 }
 </style>
+<link rel="stylesheet" href="hx.css">
+<script>/* 가로 스크롤 레이아웃 준비 (hx.js) */try{if(innerHeight>=520&&innerWidth>=320&&!/[?&]layout=v\b/.test(location.search))document.documentElement.classList.add('hx-pending')}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#main" data-ko="본문으로 건너뛰기" data-en="Skip to content">본문으로 건너뛰기</a>
@@ -1257,6 +1259,12 @@ footer{padding:40px 0 58px;color:var(--muted);font-size:.83rem}
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
 </button>
 
+<div class="hx-hint" id="hxHint" aria-hidden="true">
+  <span class="mouse" data-ko="스크롤해서 더 보기" data-en="Scroll to explore">스크롤해서 더 보기</span>
+  <span class="touch" data-ko="옆으로 넘겨 보기" data-en="Swipe to explore">옆으로 넘겨 보기</span>
+  <span class="arr"><i>›</i><i>›</i><i>›</i></span>
+</div>
+
 <script>
 (function(){
   var root = document.documentElement;
@@ -1359,7 +1367,7 @@ footer{padding:40px 0 58px;color:var(--muted);font-size:.83rem}
     }
     var spy = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
-        if (!en.isIntersecting) return;
+        if (!en.isIntersecting || root.classList.contains('hx')) return;
         for (var k in map) map[k].classList.remove('active');
         if (map[en.target.id]) map[en.target.id].classList.add('active');
       });
@@ -1395,5 +1403,6 @@ footer{padding:40px 0 58px;color:var(--muted);font-size:.83rem}
   onScroll();
 })();
 </script>
+<script src="hx.js"></script>
 </body>
 </html>
